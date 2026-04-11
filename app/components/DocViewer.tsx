@@ -225,7 +225,7 @@ export function DocViewer() {
         </div>
         {outline.length > 2 && (
           <aside className="hidden w-56 shrink-0 overflow-y-auto border-l border-zinc-200 px-4 py-6 text-xs dark:border-zinc-800 lg:block">
-            <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+            <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
               On this page
             </div>
             <ul className="space-y-1">

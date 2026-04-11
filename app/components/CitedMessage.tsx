@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -16,35 +17,90 @@ type Props = {
 };
 
 const FOLLOWUPS_RE = /<followups>([\s\S]*?)<\/followups>/;
+const CITE_TAG_RE = /<cite\b([^>]*)>/g;
 
 /**
- * Renders a streamed assistant text part as real markdown while preserving
- * interactive `<cite>` pills and clickable `<followups>` suggestion chips.
+ * Renders a streamed assistant text part as real markdown while keeping
+ * `<cite>` claims inline and attaching a compact numbered superscript pill
+ * at the end of each cited phrase. Also extracts a trailing `<followups>`
+ * tag and renders it as clickable suggestion chips below the body.
  *
- * Strategy: extract the trailing `<followups>` block (if any) and render it
- * separately. Pass the remaining text — which may contain `<cite>` HTML tags
- * inline with markdown — through react-markdown with `rehype-raw` so the
- * HTML survives, then map the `cite` element to our `CitePill` component.
- * This gives us proper heading/list/bold/code rendering AND interactive
- * citations in one pass.
+ * Numbering: every unique (doc, chunk) pair gets a sequential number 1..N
+ * in the order they first appear in the message. Repeated citations of the
+ * same chunk reuse the same number — like footnotes in a paper.
  */
 export function CitedMessage({ text, onFollowupClick }: Props) {
-  // Pull out the followups tag so it doesn't bleed into the rendered body.
-  let body = text;
-  let followups: string[] | null = null;
-  const fMatch = body.match(FOLLOWUPS_RE);
-  if (fMatch && typeof fMatch.index === "number") {
-    const raw = fMatch[1].trim();
-    if (raw.length > 0) {
-      followups = raw
-        .split("|")
-        .map((s) => s.trim())
-        .filter((s) => s.length > 0);
+  // Parse body + followups + citation numbers in one pass. We keep this
+  // in a single useMemo so React Compiler can track it cleanly.
+  const { body, followups, citeNumbers } = useMemo(() => {
+    let parsedBody = text;
+    let parsedFollowups: string[] | null = null;
+    const fMatch = parsedBody.match(FOLLOWUPS_RE);
+    if (fMatch && typeof fMatch.index === "number") {
+      const raw = fMatch[1].trim();
+      if (raw.length > 0) {
+        parsedFollowups = raw
+          .split("|")
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
+      }
+      parsedBody = (
+        parsedBody.slice(0, fMatch.index) +
+        parsedBody.slice(fMatch.index + fMatch[0].length)
+      ).trimEnd();
     }
-    body = (
-      body.slice(0, fMatch.index) + body.slice(fMatch.index + fMatch[0].length)
-    ).trimEnd();
-  }
+
+    // Walk the body to build { "docId:chunkId" -> n } so every unique
+    // chunk gets a stable number and repeats share it.
+    const nums = new Map<string, number>();
+    let next = 1;
+    for (const m of parsedBody.matchAll(CITE_TAG_RE)) {
+      const attrs = m[1];
+      const docM = attrs.match(/doc="(\d+)"/);
+      const chunkM = attrs.match(/chunk="(\d+)"/);
+      if (!docM || !chunkM) continue;
+      const key = `${docM[1]}:${chunkM[1]}`;
+      if (!nums.has(key)) {
+        nums.set(key, next);
+        next++;
+      }
+    }
+
+    return {
+      body: parsedBody,
+      followups: parsedFollowups,
+      citeNumbers: nums,
+    };
+  }, [text]);
+
+  const markdownComponents = useMemo<Components>(
+    () => ({
+      // @ts-expect-error — `cite` is not in the default Components map, but
+      // react-markdown accepts arbitrary HTML tag keys when rehype-raw is in use.
+      cite({ doc, chunk, quote, children }) {
+        const docId = Number(doc);
+        const chunkId = Number(chunk);
+        if (!Number.isFinite(docId) || !Number.isFinite(chunkId)) {
+          return <>{children}</>;
+        }
+        const n = citeNumbers.get(`${docId}:${chunkId}`) ?? 0;
+        return (
+          <>
+            <span className="border-b border-dotted border-zinc-400/70 dark:border-zinc-500/70">
+              {children}
+            </span>
+            <CitePill
+              docId={docId}
+              chunkId={chunkId}
+              quote={typeof quote === "string" ? quote : null}
+              number={n}
+            />
+          </>
+        );
+      },
+    }),
+    [citeNumbers],
+  );
 
   return (
     <div className="fade-in-up space-y-3 text-sm leading-relaxed">
@@ -52,7 +108,7 @@ export function CitedMessage({ text, onFollowupClick }: Props) {
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           rehypePlugins={[rehypeRaw]}
-          components={MARKDOWN_COMPONENTS}
+          components={markdownComponents}
         >
           {body}
         </ReactMarkdown>
@@ -77,27 +133,3 @@ export function CitedMessage({ text, onFollowupClick }: Props) {
     </div>
   );
 }
-
-// react-markdown v10 passes HTML attributes as lowercase React props on
-// custom element components. rehype-raw parses `<cite doc="N" chunk="N"
-// quote="...">inner</cite>` and hands them through.
-const MARKDOWN_COMPONENTS: Components = {
-  // @ts-expect-error — `cite` is not in the default Components map, but
-  // react-markdown accepts arbitrary HTML tag keys when rehype-raw is in use.
-  cite({ doc, chunk, quote, children }) {
-    const docId = Number(doc);
-    const chunkId = Number(chunk);
-    if (!Number.isFinite(docId) || !Number.isFinite(chunkId)) {
-      return <>{children}</>;
-    }
-    return (
-      <CitePill
-        docId={docId}
-        chunkId={chunkId}
-        quote={typeof quote === "string" ? quote : null}
-      >
-        {children}
-      </CitePill>
-    );
-  },
-};

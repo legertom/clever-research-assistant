@@ -108,7 +108,7 @@ export function Chat() {
 
         {messages.map((message) => (
           <div key={message.id} className="space-y-1.5">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-600">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
               {message.role === "user" ? "You" : "Assistant"}
             </div>
             {message.parts.map((part, i) => {
@@ -187,7 +187,7 @@ export function Chat() {
             {isBusy ? "…" : "Send ↵"}
           </button>
         </div>
-        <div className="mt-2 px-1 text-[10px] text-zinc-400 dark:text-zinc-600">
+        <div className="mt-2 px-1 text-[10px] text-zinc-600 dark:text-zinc-400">
           <kbd className="rounded border border-zinc-300 px-1 font-mono dark:border-zinc-700">
             ⏎
           </kbd>{" "}
@@ -226,7 +226,7 @@ function EmptyState({ onPick }: { onPick: (q: string) => void }) {
         </p>
       </div>
       <div>
-        <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+        <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
           Try one of these
         </div>
         <div className="flex flex-col gap-1.5">
@@ -290,10 +290,12 @@ function SearchDocsToolCall({ part }: { part: SearchDocsToolPart }) {
         </span>
       )}
       {query && (
-        <span className="truncate italic opacity-80">&ldquo;{query}&rdquo;</span>
+        <span className="min-w-0 flex-1 truncate italic opacity-80">
+          &ldquo;{query}&rdquo;
+        </span>
       )}
       {isDone && results && (
-        <span className="ml-auto shrink-0 whitespace-nowrap text-[10px] text-zinc-500">
+        <span className="shrink-0 whitespace-nowrap text-[10px] text-zinc-500">
           {devHits > 0 && (
             <span className="text-indigo-600 dark:text-indigo-400">
               {devHits} dev
