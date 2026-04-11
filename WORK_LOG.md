@@ -35,4 +35,21 @@ Started: 2026-04-11. Scope: SPEC steps 8-16 (Phases A-D).
   rotation. Hook flagged twice. Keeping explicit key for now to avoid
   auth-refactor scope creep — tuck away for later.
 
-### Phase B — searchDocs + citation protocol (SPEC 10-11) — IN PROGRESS
+### Phase B — searchDocs + citation protocol (SPEC 10-11) — DONE
+- `db/client.ts`: postgres.js singleton (hot-reload-safe via global cache),
+  configured for the pooled DATABASE_URL with `prepare: false` for PgBouncer
+- `lib/searchDocs.ts`: embeds query via `embed()` + AI Gateway, runs pgvector
+  cosine similarity (`<=>` operator) with HNSW index, joins documents for
+  url/title. Returns top-k with 500-char snippets + similarity score.
+- `app/api/chat/route.ts`: replaced `getTime` with `searchDocs` tool.
+  Rewrote system prompt with the `<cite doc="" chunk="" quote="">` citation
+  protocol and examples. Bumped `stepCountIs(8)` to allow multiple retrieval
+  passes. Increased `maxDuration` to 60s for slower RAG responses.
+- Smoke-tested: "How do I set up SAML SSO with Clever?" returned 5 highly
+  relevant SAML-related chunks (distances 0.28-0.35).
+- TypeScript clean.
+- Not tested: end-to-end citation emission by the model. Will verify during
+  Phase C once the UI renders citations.
+
+### Phase C — Split-pane UI (SPEC 12-14) — IN PROGRESS
+

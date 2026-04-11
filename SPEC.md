@@ -1,8 +1,8 @@
 # Clever Research Assistant — spec
 
-> **Status: Phase 1, step 9 complete.** Ingest pipeline live. 83/86
-> dev.clever.com docs ingested into Neon, 716 chunks with 1536-dim
-> embeddings. Next up is the real `searchDocs` tool + split-pane UI.
+> **Status: Phase 1, step 11 complete.** Real `searchDocs` tool wired up
+> against pgvector + HNSW. Citation protocol in system prompt. Next up is
+> the split-pane UI.
 
 ## One-line pitch
 
@@ -156,8 +156,8 @@ Rules:
 - [x] 8. `scripts/ingest.mjs` — crawl dev.clever.com sitemap, fetch, convert
       HTML→markdown, chunk by heading *preserving char offsets*, embed, upsert
 - [x] 9. First ingest run — verified 83/86 docs, 716 chunks
-- [ ] 10. Real `searchDocs` tool (replace `getTime`)
-- [ ] 11. Citation protocol in system prompt
+- [x] 10. Real `searchDocs` tool (replace `getTime`)
+- [x] 11. Citation protocol in system prompt
 - [ ] 12. Split-pane UI — DocViewer (right) + Chat (left)
 - [ ] 13. Highlight layer — pill hover → scroll + flash
 - [ ] 14. Select-to-ask interaction
