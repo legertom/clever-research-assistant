@@ -1,9 +1,8 @@
 # Clever Research Assistant — spec
 
-> **Status: Phase 1, step 7 complete.** Neon provisioned + schema migrated.
-> `documents` and `chunks` tables live with `pgvector` extension and HNSW
-> index. Migration runs via `npm run db:migrate`. Next up is the ingest
-> script + real `searchDocs` tool + split-pane UI.
+> **Status: Phase 1, step 9 complete.** Ingest pipeline live. 83/86
+> dev.clever.com docs ingested into Neon, 716 chunks with 1536-dim
+> embeddings. Next up is the real `searchDocs` tool + split-pane UI.
 
 ## One-line pitch
 
@@ -154,9 +153,9 @@ Rules:
 - [x] 5. Dummy `getTime` tool + smoke-tested end-to-end
 - [x] 6. Provision Neon via Vercel Marketplace, add `DATABASE_URL` to `.env.local`
 - [x] 7. Schema migration — create `documents` + `chunks` tables
-- [ ] 8. `scripts/ingest.ts` — crawl dev.clever.com sitemap, fetch, convert
+- [x] 8. `scripts/ingest.mjs` — crawl dev.clever.com sitemap, fetch, convert
       HTML→markdown, chunk by heading *preserving char offsets*, embed, upsert
-- [ ] 9. First ingest run — verify ~90 docs land correctly
+- [x] 9. First ingest run — verified 83/86 docs, 716 chunks
 - [ ] 10. Real `searchDocs` tool (replace `getTime`)
 - [ ] 11. Citation protocol in system prompt
 - [ ] 12. Split-pane UI — DocViewer (right) + Chat (left)
