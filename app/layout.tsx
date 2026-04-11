@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { DocStoreProvider } from "@/app/providers/DocStore";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Clever Research Assistant",
   description:
-    "Chat-based AI research assistant for Clever Support Center and Developer Docs.",
+    "A sharp, citation-first research tool for Clever's developer and support documentation.",
 };
 
 export default function RootLayout({
@@ -28,7 +29,9 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="h-full">
+        <DocStoreProvider>{children}</DocStoreProvider>
+      </body>
     </html>
   );
 }

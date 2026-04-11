@@ -1,8 +1,11 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fafafa;
+  --foreground: #0a0a0a;
+  --accent: #2563eb;
+  --accent-soft: #dbeafe;
 }
 
 @theme inline {
@@ -16,11 +19,131 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --accent: #60a5fa;
+    --accent-soft: #1e3a8a;
   }
+}
+
+html,
+body {
+  height: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Subtle, refined scrollbars so the split-pane feels like a real tool. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(212 212 216 / 0.7) transparent;
+}
+@media (prefers-color-scheme: dark) {
+  * {
+    scrollbar-color: rgb(63 63 70 / 0.7) transparent;
+  }
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(212 212 216 / 0.7);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+@media (prefers-color-scheme: dark) {
+  *::-webkit-scrollbar-thumb {
+    background: rgb(63 63 70 / 0.7);
+    background-clip: content-box;
+  }
+}
+
+/* Highlight flash when a citation pill is hovered/clicked. The DocViewer
+   wraps the matched Range in <mark class="flash-highlight"> for ~1.8s. */
+mark.flash-highlight {
+  background: transparent;
+  color: inherit;
+  animation: flash-highlight 1.8s ease-out forwards;
+  border-radius: 3px;
+  padding: 1px 2px;
+  margin: 0 -2px;
+}
+
+@keyframes flash-highlight {
+  0% {
+    background: rgba(250, 204, 21, 0);
+    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0);
+  }
+  15% {
+    background: rgba(250, 204, 21, 0.55);
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.25);
+  }
+  70% {
+    background: rgba(250, 204, 21, 0.35);
+    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.1);
+  }
+  100% {
+    background: rgba(250, 204, 21, 0);
+    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  mark.flash-highlight {
+    animation-name: flash-highlight-dark;
+  }
+  @keyframes flash-highlight-dark {
+    0% {
+      background: rgba(253, 224, 71, 0);
+      box-shadow: 0 0 0 0 rgba(253, 224, 71, 0);
+    }
+    15% {
+      background: rgba(253, 224, 71, 0.35);
+      color: #fafafa;
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.2);
+    }
+    70% {
+      background: rgba(253, 224, 71, 0.22);
+      color: #fafafa;
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.08);
+    }
+    100% {
+      background: rgba(253, 224, 71, 0);
+      box-shadow: 0 0 0 0 rgba(253, 224, 71, 0);
+    }
+  }
+}
+
+/* Tighter prose defaults for the DocViewer. Tailwind Typography is great
+   but a touch loose for a dense reference tool. */
+.prose :where(h1, h2, h3):not(:where([class~="not-prose"] *)) {
+  scroll-margin-top: 120px;
+}
+.prose :where(pre):not(:where([class~="not-prose"] *)) {
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.prose :where(code):not(:where([class~="not-prose"] *)) {
+  font-size: 0.85em;
+}
+
+/* Subtle entry animation for streamed assistant messages. */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-in-up {
+  animation: fade-in-up 240ms ease-out both;
 }
