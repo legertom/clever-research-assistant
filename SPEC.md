@@ -1,8 +1,9 @@
 # Clever Research Assistant — spec
 
-> **Status: Phase 1, step 5 complete.** Hello-world chat with a dummy
-> `getTime` tool is working end-to-end against the AI Gateway. Next up is
-> Neon provisioning + ingest + real `searchDocs` tool + split-pane UI.
+> **Status: Phase 1, step 7 complete.** Neon provisioned + schema migrated.
+> `documents` and `chunks` tables live with `pgvector` extension and HNSW
+> index. Migration runs via `npm run db:migrate`. Next up is the ingest
+> script + real `searchDocs` tool + split-pane UI.
 
 ## One-line pitch
 
@@ -151,8 +152,8 @@ Rules:
 - [x] 3. Route handler with `streamText` + AI Gateway
 - [x] 4. `useChat` client with `message.parts[]` rendering
 - [x] 5. Dummy `getTime` tool + smoke-tested end-to-end
-- [ ] 6. Provision Neon via Vercel Marketplace, add `DATABASE_URL` to `.env.local`
-- [ ] 7. Schema migration — create `documents` + `chunks` tables
+- [x] 6. Provision Neon via Vercel Marketplace, add `DATABASE_URL` to `.env.local`
+- [x] 7. Schema migration — create `documents` + `chunks` tables
 - [ ] 8. `scripts/ingest.ts` — crawl dev.clever.com sitemap, fetch, convert
       HTML→markdown, chunk by heading *preserving char offsets*, embed, upsert
 - [ ] 9. First ingest run — verify ~90 docs land correctly
