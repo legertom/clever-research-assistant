@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import type { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { useDocStore, type Doc } from "@/app/providers/DocStore";
+import { useDocStore, type Doc, type Corpus } from "@/app/providers/DocStore";
 import { CorpusBadge } from "./CorpusBadge";
 
 export function DocViewer() {
@@ -19,6 +20,14 @@ export function DocViewer() {
   const outline = useMemo(
     () => (activeDoc ? buildOutline(activeDoc.markdown) : []),
     [activeDoc],
+  );
+
+  // Build a markdown components override that rewrites relative image URLs
+  // against the origin corpus host. We don't store images — they load
+  // cross-origin from support.clever.com / dev.clever.com directly.
+  const markdownComponents = useMemo<Components>(
+    () => buildMarkdownComponents(activeDoc?.corpus ?? "dev", activeDoc?.url),
+    [activeDoc?.corpus, activeDoc?.url],
   );
 
   const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
@@ -207,7 +216,10 @@ export function DocViewer() {
           ref={contentRef}
           className="prose prose-sm dark:prose-invert min-w-0 flex-1 max-w-none overflow-y-auto px-6 py-6"
         >
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={markdownComponents}
+          >
             {activeDoc.markdown}
           </ReactMarkdown>
         </div>
@@ -262,8 +274,63 @@ export function DocViewer() {
 // Helpers
 // ---------------------------------------------------------------------------
 
-function corpusHost(corpus: "dev" | "support") {
+function corpusHost(corpus: Corpus) {
   return corpus === "dev" ? "dev.clever.com" : "support.clever.com";
+}
+
+function corpusBaseUrl(corpus: Corpus): string {
+  return corpus === "dev"
+    ? "https://dev.clever.com/"
+    : "https://support.clever.com/";
+}
+
+/**
+ * Returns a react-markdown `components` override map that rewrites relative
+ * image URLs against the originating corpus host (or the doc's own URL when
+ * available, so protocol-relative and path-relative refs resolve correctly).
+ * Also hardens links to open in a new tab and resolves relative link hrefs
+ * the same way.
+ */
+function buildMarkdownComponents(
+  corpus: Corpus,
+  docUrl: string | undefined,
+): Components {
+  const base = docUrl && /^https?:\/\//.test(docUrl) ? docUrl : corpusBaseUrl(corpus);
+  const resolve = (src: string | undefined): string | undefined => {
+    if (!src) return src;
+    try {
+      return new URL(src, base).toString();
+    } catch {
+      return src;
+    }
+  };
+
+  return {
+    img({ src, alt, ...rest }) {
+      const resolved = resolve(typeof src === "string" ? src : undefined);
+      return (
+        // We render raw <img> on purpose: doc images come from arbitrary
+        // cross-origin Clever hosts (support.clever.com / dev.clever.com)
+        // and we don't want to proxy them through the Next image optimizer.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          {...rest}
+          src={resolved}
+          alt={alt ?? ""}
+          loading="lazy"
+          className="rounded-md border border-zinc-200 dark:border-zinc-800"
+        />
+      );
+    },
+    a({ href, children, ...rest }) {
+      const resolved = resolve(typeof href === "string" ? href : undefined);
+      return (
+        <a {...rest} href={resolved} target="_blank" rel="noreferrer">
+          {children}
+        </a>
+      );
+    },
+  };
 }
 
 type OutlineItem = { id: string; text: string; level: 1 | 2 | 3 };
