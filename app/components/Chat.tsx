@@ -182,7 +182,7 @@ export function Chat() {
           <button
             type="submit"
             disabled={isBusy || !input.trim()}
-            className="shrink-0 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-zinc-800 disabled:opacity-40 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
+            className="shrink-0 min-w-[60px] rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-zinc-800 disabled:opacity-40 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-100"
           >
             {isBusy ? "…" : "Send ↵"}
           </button>
