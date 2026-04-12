@@ -1,5 +1,7 @@
 import { generateText } from "ai";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const envCheck = {
     AI_GATEWAY_API_KEY: !!process.env.AI_GATEWAY_API_KEY,
@@ -13,16 +15,12 @@ export async function GET() {
       maxTokens: 20,
     });
     return Response.json({ envCheck, model: "ok", text });
-  } catch (error: unknown) {
-    const err = error as Error & { cause?: unknown; data?: unknown };
+  } catch (error) {
     return Response.json(
       {
         envCheck,
         model: "error",
-        name: err.name,
-        message: err.message,
-        cause: err.cause,
-        data: err.data,
+        message: String(error),
       },
       { status: 500 },
     );
