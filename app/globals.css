@@ -64,59 +64,15 @@ body {
   }
 }
 
-/* Highlight flash when a citation pill is hovered/clicked. The DocViewer
-   wraps the matched Range in <mark class="flash-highlight"> for ~1.8s. */
-mark.flash-highlight {
-  background: transparent;
-  color: inherit;
-  animation: flash-highlight 1.8s ease-out forwards;
-  border-radius: 3px;
-  padding: 1px 2px;
-  margin: 0 -2px;
+/* Highlight flash when a citation pill is hovered/clicked. Uses the CSS
+   Custom Highlight API (CSS.highlights) so we paint a Range without mutating
+   the DOM — no surroundContents, no boundary-crossing throws, no cleanup. */
+::highlight(flash-cite) {
+  background-color: rgba(250, 204, 21, 0.55);
 }
-
-@keyframes flash-highlight {
-  0% {
-    background: rgba(250, 204, 21, 0);
-    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0);
-  }
-  15% {
-    background: rgba(250, 204, 21, 0.55);
-    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.25);
-  }
-  70% {
-    background: rgba(250, 204, 21, 0.35);
-    box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.1);
-  }
-  100% {
-    background: rgba(250, 204, 21, 0);
-    box-shadow: 0 0 0 0 rgba(250, 204, 21, 0);
-  }
-}
-
 @media (prefers-color-scheme: dark) {
-  mark.flash-highlight {
-    animation-name: flash-highlight-dark;
-  }
-  @keyframes flash-highlight-dark {
-    0% {
-      background: rgba(253, 224, 71, 0);
-      box-shadow: 0 0 0 0 rgba(253, 224, 71, 0);
-    }
-    15% {
-      background: rgba(253, 224, 71, 0.35);
-      color: #fafafa;
-      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.2);
-    }
-    70% {
-      background: rgba(253, 224, 71, 0.22);
-      color: #fafafa;
-      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.08);
-    }
-    100% {
-      background: rgba(253, 224, 71, 0);
-      box-shadow: 0 0 0 0 rgba(253, 224, 71, 0);
-    }
+  ::highlight(flash-cite) {
+    background-color: rgba(253, 224, 71, 0.35);
   }
 }
 

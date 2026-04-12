@@ -32,7 +32,9 @@ export function DocViewer() {
 
   const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
 
-  // Highlight flash effect on citation hover/click.
+  // Highlight flash effect on citation hover/click. Uses the CSS Custom
+  // Highlight API to paint the Range without DOM mutation — works even when
+  // the quote spans across inline element boundaries (bold, code, links).
   useEffect(() => {
     if (!highlight || !contentRef.current || !activeDoc) return;
     if (highlight.docId !== activeDoc.id) return;
@@ -52,32 +54,18 @@ export function DocViewer() {
       container.scrollTop + firstRect.top - containerRect.top - 120;
     container.scrollTo({ top: Math.max(0, offset), behavior: "smooth" });
 
-    let mark: HTMLElement | null = null;
-    try {
-      mark = document.createElement("mark");
-      mark.className = "flash-highlight";
-      range.surroundContents(mark);
-    } catch {
-      mark = null;
-    }
+    // Paint via CSS Custom Highlight API — no DOM mutation, no
+    // surroundContents boundary errors, no cleanup dance.
+    const hl = new Highlight(range);
+    CSS.highlights.set("flash-cite", hl);
 
     const timer = setTimeout(() => {
-      if (mark && mark.parentNode) {
-        const parent = mark.parentNode;
-        while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
-        parent.removeChild(mark);
-        parent.normalize();
-      }
+      CSS.highlights.delete("flash-cite");
     }, 1800);
 
     return () => {
       clearTimeout(timer);
-      if (mark && mark.parentNode) {
-        const parent = mark.parentNode;
-        while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
-        parent.removeChild(mark);
-        parent.normalize();
-      }
+      CSS.highlights.delete("flash-cite");
     };
   }, [highlight, activeDoc]);
 
