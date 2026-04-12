@@ -94,35 +94,43 @@ Other rules:
 export async function POST(req: Request) {
   const { messages }: { messages: UIMessage[] } = await req.json();
 
-  const result = streamText({
-    model: "anthropic/claude-sonnet-4.5",
-    system: SYSTEM_PROMPT,
-    messages: await convertToModelMessages(messages),
-    stopWhen: stepCountIs(8),
-    tools: {
-      searchDocs: tool({
-        description:
-          "Semantic search over Clever's public documentation. Searches BOTH dev.clever.com (developer docs: API, SSO, rostering) AND support.clever.com (help center: admin how-tos, troubleshooting, FAQs) unless you pass a `corpus` filter. Returns up to 6 top-matching chunks with document_id, chunk_id, corpus, url, title, section_path, snippet, and similarity score (0..1, higher is better). ALWAYS call this before answering any substantive question about Clever.",
-        inputSchema: z.object({
-          query: z
-            .string()
-            .describe(
-              "A focused, standalone natural-language query for semantic search. Extract the core information need from the user's message. Example: 'How does Clever SSO work with SAML?'",
-            ),
-          corpus: z
-            .enum(["dev", "support"])
-            .optional()
-            .describe(
-              "Optional corpus filter. Omit to search both. Use 'dev' for API/integration questions, 'support' for admin/troubleshooting/how-to questions.",
-            ),
-        }),
-        execute: async ({ query, corpus }) => {
-          const results = await searchDocs(query, { k: 6, corpus });
-          return { results };
-        },
-      }),
-    },
-  });
+  console.log("[chat] AI_GATEWAY_API_KEY set:", !!process.env.AI_GATEWAY_API_KEY);
+  console.log("[chat] DATABASE_URL set:", !!process.env.DATABASE_URL);
 
-  return result.toUIMessageStreamResponse();
+  try {
+    const result = streamText({
+      model: "anthropic/claude-sonnet-4.5",
+      system: SYSTEM_PROMPT,
+      messages: await convertToModelMessages(messages),
+      stopWhen: stepCountIs(8),
+      tools: {
+        searchDocs: tool({
+          description:
+            "Semantic search over Clever's public documentation. Searches BOTH dev.clever.com (developer docs: API, SSO, rostering) AND support.clever.com (help center: admin how-tos, troubleshooting, FAQs) unless you pass a `corpus` filter. Returns up to 6 top-matching chunks with document_id, chunk_id, corpus, url, title, section_path, snippet, and similarity score (0..1, higher is better). ALWAYS call this before answering any substantive question about Clever.",
+          inputSchema: z.object({
+            query: z
+              .string()
+              .describe(
+                "A focused, standalone natural-language query for semantic search. Extract the core information need from the user's message. Example: 'How does Clever SSO work with SAML?'",
+              ),
+            corpus: z
+              .enum(["dev", "support"])
+              .optional()
+              .describe(
+                "Optional corpus filter. Omit to search both. Use 'dev' for API/integration questions, 'support' for admin/troubleshooting/how-to questions.",
+              ),
+          }),
+          execute: async ({ query, corpus }) => {
+            const results = await searchDocs(query, { k: 6, corpus });
+            return { results };
+          },
+        }),
+      },
+    });
+
+    return result.toUIMessageStreamResponse();
+  } catch (error) {
+    console.error("[chat] streamText error:", error);
+    throw error;
+  }
 }
