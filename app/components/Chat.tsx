@@ -206,11 +206,11 @@ export function Chat() {
 
 function EmptyState({ onPick }: { onPick: (q: string) => void }) {
   const examples = [
-    "How does Clever SSO work with SAML?",
-    "What's the difference between OAuth and Instant Login?",
-    "How do I paginate the /sections endpoint?",
-    "How do I enable audit logs as a Clever admin?",
-    "What ports does the Clever Secure Sync client need open?",
+    "How do I exchange an Instant Login code for an access token?",
+    "Why isn't one of my teachers syncing from PowerSchool?",
+    "What's the rate limit on the Clever API, and what happens when I hit it?",
+    "How do I manually add a staff member who isn't in my SIS?",
+    "What's the difference between OAuth and Instant Login for SSO apps?",
   ];
   return (
     <div className="space-y-4 pt-4">
