@@ -12,7 +12,6 @@ export async function GET() {
     const { text } = await generateText({
       model: "anthropic/claude-sonnet-4.5",
       prompt: "Say hello in exactly 3 words.",
-      maxTokens: 20,
     });
     return Response.json({ envCheck, model: "ok", text });
   } catch (error) {
